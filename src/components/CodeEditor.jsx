@@ -1,4 +1,4 @@
-import { Box, Flex, Grid, Text } from "@chakra-ui/react";
+import { Box, Button, Flex, Grid, Text } from "@chakra-ui/react";
 import { Editor } from "@monaco-editor/react";
 import { motion } from "framer-motion";
 import { useRef, useState } from "react";
@@ -50,9 +50,25 @@ const CodeEditor = ({ isDark }) => {
         >
           <Flex h={{ base: "52px", md: "56px" }} px={{ base: 2, md: 4 }} align="center" justify="space-between" borderBottom="1.5px solid" borderColor={isDark ? "#f2f0e8" : "#171714"}>
             <LanguageSelector language={language} onSelect={onSelect} isDark={isDark} />
-            <Text display={{ base: "none", sm: "block" }} fontSize="xs" color="#77768a">
-              main.{language === "cpp" ? "cpp" : language === "c" ? "c" : "code"}
-            </Text>
+            <Flex align="center" gap={2}>
+              <Text display={{ base: "none", sm: "block" }} fontSize="xs" color={isDark ? "#aaaabd" : "#77768a"}>
+                main.{language === "cpp" ? "cpp" : language === "c" ? "c" : "code"}
+              </Text>
+              <Button
+                size="xs"
+                h="30px"
+                px={3}
+                border="1px solid"
+                borderColor={isDark ? "#f2f0e8" : "#171714"}
+                borderRadius="7px"
+                bg={isDark ? "#1c1c24" : "#fbfaf4"}
+                color={isDark ? "#f2f0e8" : "#171714"}
+                onClick={() => setValue(CODE_SNIPPETS[language])}
+                _hover={{ bg: "#c7ff3d", color: "#171714" }}
+              >
+                Reset
+              </Button>
+            </Flex>
           </Flex>
 
           <Box p={{ base: 1, md: 2 }}>
