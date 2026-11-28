@@ -22,11 +22,11 @@ const LanguageSelector = ({ language, onSelect }) => {
         as={Button}
         h="38px"
         px={2}
-        border="1px solid rgba(255,255,255,.08)"
-        borderRadius="12px"
-        bg="#191921"
-        _hover={{ bg: "#20202a", borderColor: "rgba(167,139,250,.45)" }}
-        _active={{ bg: "#20202a" }}
+        border="1.5px solid #171714"
+        borderRadius="8px"
+        bg="#fbfaf4"
+        _hover={{ bg: "#c7ff3d" }}
+        _active={{ bg: "#c7ff3d" }}
       >
         <Box as="span" display="flex" alignItems="center" gap="9px">
           <Box
@@ -43,7 +43,7 @@ const LanguageSelector = ({ language, onSelect }) => {
           >
             {shortName}
           </Box>
-          <Text as="span" fontSize="sm" textTransform="capitalize" color="#eeedf5">{language}</Text>
+          <Text as="span" fontSize="sm" textTransform="capitalize" color="#171714" fontWeight="800">{language}</Text>
           <Text as="span" color="#686779" fontSize="xs">⌄</Text>
         </Box>
       </MenuButton>
@@ -53,10 +53,10 @@ const LanguageSelector = ({ language, onSelect }) => {
         overflowY="auto"
         minW="260px"
         p={2}
-        border="1px solid rgba(255,255,255,.09)"
-        borderRadius="16px"
-        bg="#17171f"
-        boxShadow="0 20px 60px rgba(0,0,0,.45)"
+        border="1.5px solid #171714"
+        borderRadius="10px"
+        bg="#fbfaf4"
+        boxShadow="5px 5px 0 #171714"
       >
         {languages.map(([lang, version]) => {
           const [label, color] = languageMeta[lang];
@@ -68,9 +68,9 @@ const LanguageSelector = ({ language, onSelect }) => {
               mb="2px"
               px={3}
               borderRadius="10px"
-              bg={active ? "rgba(139,92,246,.14)" : "transparent"}
-              color={active ? "#ddd6fe" : "#d3d2dd"}
-              _hover={{ bg: "rgba(255,255,255,.06)", color: "white" }}
+              bg={active ? "#e8ff9d" : "transparent"}
+              color="#171714"
+              _hover={{ bg: "#c7ff3d", color: "#171714" }}
               onClick={() => onSelect(lang)}
             >
               <Box w="30px" h="30px" mr={3} display="grid" placeItems="center" borderRadius="9px" bg={`${color}18`} color={color} fontSize="9px" fontWeight="900">

@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Box, Button, Flex, Spinner, Text, useToast } from "@chakra-ui/react";
 import { motion } from "framer-motion";
-import { executeCode } from "../api";
+import { executeCode, getExecutionUsage } from "../api";
 
 const MotionBox = motion(Box);
 
@@ -10,6 +10,13 @@ const Output = ({ editorRef, language }) => {
   const [output, setOutput] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isError, setIsError] = useState(false);
+  const [usage, setUsage] = useState({ used: 0, limit: 50, remaining: 50 });
+
+  useEffect(() => {
+    getExecutionUsage()
+      .then(setUsage)
+      .catch(() => {});
+  }, []);
 
   const runCode = async () => {
     const sourceCode = editorRef.current?.getValue();
@@ -21,11 +28,14 @@ const Output = ({ editorRef, language }) => {
     try {
       setIsLoading(true);
       setOutput(null);
-      const { run: result } = await executeCode(language, sourceCode);
+      const execution = await executeCode(language, sourceCode);
+      const { run: result } = execution;
+      if (execution.usage) setUsage(execution.usage);
       const hasError = Boolean(result.stderr);
       setIsError(hasError);
       setOutput((result.output || "").replace(/\n$/, "").split("\n"));
     } catch (error) {
+      if (error.response?.data?.usage) setUsage(error.response.data.usage);
       setIsError(true);
       setOutput([error.response?.data?.message || error.message || "Unable to run code"]);
       toast({
@@ -45,13 +55,13 @@ const Output = ({ editorRef, language }) => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.55, delay: 0.08, ease: "easeOut" }}
       overflow="hidden"
-      borderRadius="20px"
-      border="1px solid rgba(255,255,255,.08)"
-      bg="#111119"
-      boxShadow="0 24px 70px rgba(0,0,0,.24)"
+      borderRadius="12px"
+      border="1.5px solid #171714"
+      bg="#fbfaf4"
+      boxShadow="6px 6px 0 #171714"
     >
-      <Flex h="56px" px={4} align="center" justify="space-between" borderBottom="1px solid rgba(255,255,255,.07)">
-        <HStackLabel />
+      <Flex h="56px" px={4} align="center" justify="space-between" borderBottom="1.5px solid #171714">
+        <UsageLabel usage={usage} />
         <Flex align="center" gap={2}>
           {output && (
             <Button
@@ -68,10 +78,11 @@ const Output = ({ editorRef, language }) => {
             h="38px"
             px={5}
             borderRadius="12px"
-            bg="linear-gradient(135deg,#7c3aed,#5b21b6)"
+            bg="#171714"
             color="white"
-            boxShadow="0 10px 28px rgba(124,58,237,.25)"
-            _hover={{ transform: "translateY(-1px)", boxShadow: "0 14px 32px rgba(124,58,237,.35)" }}
+            border="1.5px solid #171714"
+            boxShadow="3px 3px 0 #b7d82b"
+            _hover={{ transform: "translate(-1px,-1px)", boxShadow: "4px 4px 0 #b7d82b" }}
             _active={{ transform: "translateY(0)" }}
             isDisabled={isLoading}
             onClick={runCode}
@@ -90,7 +101,7 @@ const Output = ({ editorRef, language }) => {
         fontFamily="JetBrains Mono, SFMono-Regular, Consolas, monospace"
         fontSize="13px"
         lineHeight="1.8"
-        color={isError ? "#fb7185" : "#d7d6e3"}
+        color={isError ? "#b42318" : "#171714"}
         sx={{ scrollbarWidth: "thin", scrollbarColor: "#343442 transparent" }}
       >
         {output ? (
@@ -100,24 +111,24 @@ const Output = ({ editorRef, language }) => {
             </Text>
           ))
         ) : (
-          <Flex h="100%" direction="column" align="center" justify="center" color="#686779" textAlign="center">
+          <Flex h="100%" direction="column" align="center" justify="center" color="#777769" textAlign="center">
             <MotionBox
               mb={4}
               w="54px"
               h="54px"
               borderRadius="18px"
-              border="1px solid rgba(167,139,250,.18)"
-              bg="rgba(139,92,246,.08)"
+              border="1.5px solid #171714"
+              bg="#c7ff3d"
               display="grid"
               placeItems="center"
               fontSize="21px"
               animate={{ y: [0, -7, 0], rotate: [0, 3, 0] }}
               transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
             >
-              ◡̈
+              &gt;
             </MotionBox>
-            <Text fontWeight="700" color="#9695a7" mb={1}>Ready when you are</Text>
-            <Text fontSize="11px">Hit Run to see the magic happen.</Text>
+            <Text fontWeight="900" color="#171714" mb={1}>No output yet</Text>
+            <Text fontFamily="monospace" fontSize="11px">Run the file to get stdout here.</Text>
           </Flex>
         )}
       </Box>
@@ -125,10 +136,22 @@ const Output = ({ editorRef, language }) => {
   );
 };
 
-const HStackLabel = () => (
+const UsageLabel = ({ usage }) => (
   <Flex align="center" gap={3}>
-    <Box w="9px" h="9px" borderRadius="full" bg="#34d399" boxShadow="0 0 10px rgba(52,211,153,.7)" />
-    <Text fontSize="sm" fontWeight="700" color="#e9e8ef">Output</Text>
+    <Box w="9px" h="9px" border="1px solid #171714" borderRadius="full" bg="#c7ff3d" />
+    <Text fontSize="sm" fontWeight="900" color="#171714">Output</Text>
+    <Text
+      ml={1}
+      px={2}
+      py="3px"
+      border="1px solid #171714"
+      borderRadius="999px"
+      fontFamily="monospace"
+      fontSize="10px"
+      color="#171714"
+    >
+      {usage.remaining}/{usage.limit} runs left
+    </Text>
   </Flex>
 );
 

@@ -7,6 +7,28 @@ const app = express();
 const port = process.env.PORT || 3000;
 const pistonUrl = process.env.PISTON_URL;
 const judge0Url = process.env.JUDGE0_URL || "https://ce.judge0.com";
+const dailyExecutionLimit = Number(process.env.DAILY_EXECUTION_LIMIT || 50);
+const executionUsage = new Map();
+
+const todayKey = () => new Date().toISOString().slice(0, 10);
+
+const getExecutionUsage = () => {
+  const key = todayKey();
+  const used = executionUsage.get(key) || 0;
+  return {
+    used,
+    limit: dailyExecutionLimit,
+    remaining: Math.max(dailyExecutionLimit - used, 0),
+  };
+};
+
+const consumeExecution = () => {
+  const key = todayKey();
+  const used = executionUsage.get(key) || 0;
+  if (used >= dailyExecutionLimit) return null;
+  executionUsage.set(key, used + 1);
+  return getExecutionUsage();
+};
 
 const languageVersions = {
   javascript: "18.15.0",
@@ -65,6 +87,10 @@ app.get("/health", (_request, response) => {
   response.json({ status: "ok" });
 });
 
+app.get("/api/usage", (_request, response) => {
+  response.json(getExecutionUsage());
+});
+
 app.post("/api/execute", async (request, response) => {
   const { language, sourceCode } = request.body;
 
@@ -74,6 +100,14 @@ app.post("/api/execute", async (request, response) => {
 
   if (typeof sourceCode !== "string" || !sourceCode.trim()) {
     return response.status(400).json({ message: "Source code is required" });
+  }
+
+  const usage = consumeExecution();
+  if (!usage) {
+    return response.status(429).json({
+      message: "Daily execution limit reached. Try again tomorrow.",
+      usage: getExecutionUsage(),
+    });
   }
 
   try {
@@ -88,7 +122,7 @@ app.post("/api/execute", async (request, response) => {
         { timeout: 30_000 }
       );
 
-      return response.json(result.data);
+      return response.json({ ...result.data, usage });
     }
 
     const result = await axios.post(
@@ -112,6 +146,7 @@ app.post("/api/execute", async (request, response) => {
         stderr: stderr || compileOutput,
         code: result.data.status?.id,
       },
+      usage,
     });
   } catch (error) {
     const status = error.response?.status;

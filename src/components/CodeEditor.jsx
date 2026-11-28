@@ -42,12 +42,12 @@ const CodeEditor = () => {
       >
         <Box
           overflow="hidden"
-          borderRadius="20px"
-          border="1px solid rgba(255,255,255,.08)"
-          bg="#111119"
-          boxShadow="0 24px 70px rgba(0,0,0,.28)"
+          borderRadius="12px"
+          border="1.5px solid #171714"
+          bg="#fbfaf4"
+          boxShadow="6px 6px 0 #171714"
         >
-          <Flex h="56px" px={4} align="center" justify="space-between" borderBottom="1px solid rgba(255,255,255,.07)">
+          <Flex h="56px" px={4} align="center" justify="space-between" borderBottom="1.5px solid #171714">
             <LanguageSelector language={language} onSelect={onSelect} />
             <Text display={{ base: "none", sm: "block" }} fontSize="xs" color="#77768a">
               main.{language === "cpp" ? "cpp" : language === "c" ? "c" : "code"}
@@ -57,7 +57,7 @@ const CodeEditor = () => {
           <Box p={{ base: 1, md: 2 }}>
             <Editor
               height={{ base: "52vh", md: "62vh", lg: "68vh" }}
-              theme="vs-dark"
+              theme="vs"
               language={monacoLanguages[language] || language}
               value={value}
               onMount={onMount}
