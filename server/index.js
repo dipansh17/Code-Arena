@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 const app = express();
 const port = process.env.PORT || 3000;
 const pistonUrl = process.env.PISTON_URL;
+const judge0Url = process.env.JUDGE0_URL || "https://ce.judge0.com";
 
 const languageVersions = {
   javascript: "18.15.0",
@@ -15,6 +16,18 @@ const languageVersions = {
   csharp: "6.12.0",
   php: "8.2.3",
 };
+
+const judge0LanguageIds = {
+  javascript: 63,
+  typescript: 94,
+  python: 71,
+  java: 62,
+  csharp: 51,
+  php: 68,
+};
+
+const decodeJudge0Field = (value) =>
+  value ? Buffer.from(value, "base64").toString("utf8") : "";
 
 app.use(express.json({ limit: "1mb" }));
 
@@ -33,22 +46,43 @@ app.post("/api/execute", async (request, response) => {
     return response.status(400).json({ message: "Source code is required" });
   }
 
-  if (!pistonUrl) {
-    return response.status(500).json({ message: "PISTON_URL is not configured" });
-  }
-
   try {
+    if (pistonUrl) {
+      const result = await axios.post(
+        `${pistonUrl.replace(/\/$/, "")}/api/v2/piston/execute`,
+        {
+          language,
+          version: languageVersions[language],
+          files: [{ content: sourceCode }],
+        },
+        { timeout: 30_000 }
+      );
+
+      return response.json(result.data);
+    }
+
     const result = await axios.post(
-      `${pistonUrl.replace(/\/$/, "")}/api/v2/piston/execute`,
+      `${judge0Url.replace(/\/$/, "")}/submissions?base64_encoded=true&wait=true`,
       {
-        language,
-        version: languageVersions[language],
-        files: [{ content: sourceCode }],
+        source_code: Buffer.from(sourceCode).toString("base64"),
+        language_id: judge0LanguageIds[language],
+        base64_encoded: true,
       },
       { timeout: 30_000 }
     );
 
-    response.json(result.data);
+    const stdout = decodeJudge0Field(result.data.stdout);
+    const stderr = decodeJudge0Field(result.data.stderr);
+    const compileOutput = decodeJudge0Field(result.data.compile_output);
+
+    response.json({
+      run: {
+        output: `${stdout}${stderr}${compileOutput}`,
+        stdout,
+        stderr: stderr || compileOutput,
+        code: result.data.status?.id,
+      },
+    });
   } catch (error) {
     const status = error.response?.status;
     const message = error.response?.data?.message || error.message;
