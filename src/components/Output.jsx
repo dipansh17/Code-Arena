@@ -96,7 +96,7 @@ const Output = ({ editorRef, language, isDark }) => {
 
       <Box
         h={{ base: "240px", lg: "calc(68vh - 56px)" }}
-        minH="260px"
+        minH={{ base: "240px", lg: "300px" }}
         p={{ base: 4, md: 5 }}
         overflowY="auto"
         fontFamily="JetBrains Mono, SFMono-Regular, Consolas, monospace"

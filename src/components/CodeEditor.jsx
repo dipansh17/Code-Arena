@@ -1,7 +1,7 @@
 import { Box, Button, Flex, Grid, Text } from "@chakra-ui/react";
 import { Editor } from "@monaco-editor/react";
 import { motion } from "framer-motion";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CODE_SNIPPETS } from "../constants";
 import LanguageSelector from "./LanguageSelector";
 import Output from "./Output";
@@ -19,6 +19,24 @@ const CodeEditor = ({ isDark }) => {
   const editorRef = useRef();
   const [value, setValue] = useState(CODE_SNIPPETS.javascript);
   const [language, setLanguage] = useState("javascript");
+  const [editorHeight, setEditorHeight] = useState(() => {
+    if (typeof window === "undefined") return 520;
+    return window.innerWidth < 992 ? 360 : Math.max(520, Math.round(window.innerHeight * 0.68));
+  });
+
+  useEffect(() => {
+    const updateEditorHeight = () => {
+      setEditorHeight(
+        window.innerWidth < 992
+          ? 360
+          : Math.max(520, Math.round(window.innerHeight * 0.68))
+      );
+    };
+
+    window.addEventListener("resize", updateEditorHeight);
+    updateEditorHeight();
+    return () => window.removeEventListener("resize", updateEditorHeight);
+  }, []);
 
   const onMount = (editor) => {
     editorRef.current = editor;
@@ -76,10 +94,10 @@ const CodeEditor = ({ isDark }) => {
             </Flex>
           </Flex>
 
-          <Box p={{ base: 1, md: 2 }}>
+          <Box p={{ base: 1, md: 2 }} w="100%">
             <Editor
-              height={{ base: "44vh", sm: "50vh", lg: "68vh" }}
-              minHeight="320px"
+              width="100%"
+              height={editorHeight}
               theme={isDark ? "vs-dark" : "vs"}
               language={monacoLanguages[language] || language}
               value={value}
@@ -90,6 +108,8 @@ const CodeEditor = ({ isDark }) => {
                 domReadOnly: false,
                 minimap: { enabled: false },
                 fontSize: 13,
+                wordWrap: "on",
+                lineNumbers: "on",
                 fontFamily: "JetBrains Mono, SFMono-Regular, Consolas, monospace",
                 lineHeight: 22,
                 padding: { top: 18, bottom: 18 },
