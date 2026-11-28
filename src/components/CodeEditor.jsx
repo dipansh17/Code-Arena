@@ -22,7 +22,12 @@ const CodeEditor = ({ isDark }) => {
 
   const onMount = (editor) => {
     editorRef.current = editor;
-    editor.focus();
+    editor.updateOptions({ readOnly: false, domReadOnly: false });
+    setValue(editor.getValue());
+    window.requestAnimationFrame(() => {
+      editor.focus();
+      editor.setPosition(editor.getPosition() || { lineNumber: 1, column: 1 });
+    });
   };
 
   const onSelect = (selectedLanguage) => {
@@ -81,6 +86,8 @@ const CodeEditor = ({ isDark }) => {
               onMount={onMount}
               onChange={(nextValue) => setValue(nextValue || "")}
               options={{
+                readOnly: false,
+                domReadOnly: false,
                 minimap: { enabled: false },
                 fontSize: 13,
                 fontFamily: "JetBrains Mono, SFMono-Regular, Consolas, monospace",
@@ -95,6 +102,7 @@ const CodeEditor = ({ isDark }) => {
                 bracketPairColorization: { enabled: true },
                 automaticLayout: true,
                 tabSize: 2,
+                contextmenu: true,
               }}
             />
           </Box>
