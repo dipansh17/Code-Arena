@@ -15,7 +15,7 @@ const monacoLanguages = {
   fsharp: "fsharp",
 };
 
-const CodeEditor = () => {
+const CodeEditor = ({ isDark }) => {
   const editorRef = useRef();
   const [value, setValue] = useState(CODE_SNIPPETS.javascript);
   const [language, setLanguage] = useState("javascript");
@@ -43,12 +43,13 @@ const CodeEditor = () => {
         <Box
           overflow="hidden"
           borderRadius="12px"
-          border="1.5px solid #171714"
-          bg="#fbfaf4"
-          boxShadow="6px 6px 0 #171714"
+          border="1.5px solid"
+          borderColor={isDark ? "#f2f0e8" : "#171714"}
+          bg={isDark ? "#1c1c24" : "#fbfaf4"}
+          boxShadow={`5px 5px 0 ${isDark ? "#f2f0e8" : "#171714"}`}
         >
-          <Flex h="56px" px={4} align="center" justify="space-between" borderBottom="1.5px solid #171714">
-            <LanguageSelector language={language} onSelect={onSelect} />
+          <Flex h={{ base: "52px", md: "56px" }} px={{ base: 2, md: 4 }} align="center" justify="space-between" borderBottom="1.5px solid" borderColor={isDark ? "#f2f0e8" : "#171714"}>
+            <LanguageSelector language={language} onSelect={onSelect} isDark={isDark} />
             <Text display={{ base: "none", sm: "block" }} fontSize="xs" color="#77768a">
               main.{language === "cpp" ? "cpp" : language === "c" ? "c" : "code"}
             </Text>
@@ -56,15 +57,16 @@ const CodeEditor = () => {
 
           <Box p={{ base: 1, md: 2 }}>
             <Editor
-              height={{ base: "52vh", md: "62vh", lg: "68vh" }}
-              theme="vs"
+              height={{ base: "44vh", sm: "50vh", lg: "68vh" }}
+              minHeight="320px"
+              theme={isDark ? "vs-dark" : "vs"}
               language={monacoLanguages[language] || language}
               value={value}
               onMount={onMount}
               onChange={(nextValue) => setValue(nextValue || "")}
               options={{
                 minimap: { enabled: false },
-                fontSize: 14,
+                fontSize: 13,
                 fontFamily: "JetBrains Mono, SFMono-Regular, Consolas, monospace",
                 lineHeight: 22,
                 padding: { top: 18, bottom: 18 },
@@ -82,7 +84,7 @@ const CodeEditor = () => {
           </Box>
         </Box>
 
-        <Output editorRef={editorRef} language={language} />
+        <Output editorRef={editorRef} language={language} isDark={isDark} />
       </Grid>
     </MotionBox>
   );

@@ -5,7 +5,7 @@ import { executeCode, getExecutionUsage } from "../api";
 
 const MotionBox = motion(Box);
 
-const Output = ({ editorRef, language }) => {
+const Output = ({ editorRef, language, isDark }) => {
   const toast = useToast();
   const [output, setOutput] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -56,12 +56,13 @@ const Output = ({ editorRef, language }) => {
       transition={{ duration: 0.55, delay: 0.08, ease: "easeOut" }}
       overflow="hidden"
       borderRadius="12px"
-      border="1.5px solid #171714"
-      bg="#fbfaf4"
-      boxShadow="6px 6px 0 #171714"
+      border="1.5px solid"
+      borderColor={isDark ? "#f2f0e8" : "#171714"}
+      bg={isDark ? "#1c1c24" : "#fbfaf4"}
+      boxShadow={`5px 5px 0 ${isDark ? "#f2f0e8" : "#171714"}`}
     >
-      <Flex h="56px" px={4} align="center" justify="space-between" borderBottom="1.5px solid #171714">
-        <UsageLabel usage={usage} />
+      <Flex h={{ base: "64px", md: "56px" }} px={{ base: 2, md: 4 }} align="center" justify="space-between" borderBottom="1.5px solid" borderColor={isDark ? "#f2f0e8" : "#171714"}>
+        <UsageLabel usage={usage} isDark={isDark} />
         <Flex align="center" gap={2}>
           {output && (
             <Button
@@ -76,7 +77,7 @@ const Output = ({ editorRef, language }) => {
           )}
           <Button
             h="38px"
-            px={5}
+            px={{ base: 3, md: 5 }}
             borderRadius="12px"
             bg="#171714"
             color="white"
@@ -94,14 +95,14 @@ const Output = ({ editorRef, language }) => {
       </Flex>
 
       <Box
-        h={{ base: "260px", lg: "calc(68vh - 56px)" }}
+        h={{ base: "240px", lg: "calc(68vh - 56px)" }}
         minH="260px"
         p={{ base: 4, md: 5 }}
         overflowY="auto"
         fontFamily="JetBrains Mono, SFMono-Regular, Consolas, monospace"
         fontSize="13px"
         lineHeight="1.8"
-        color={isError ? "#b42318" : "#171714"}
+        color={isError ? "#ff6b6b" : (isDark ? "#f2f0e8" : "#171714")}
         sx={{ scrollbarWidth: "thin", scrollbarColor: "#343442 transparent" }}
       >
         {output ? (
@@ -136,19 +137,20 @@ const Output = ({ editorRef, language }) => {
   );
 };
 
-const UsageLabel = ({ usage }) => (
-  <Flex align="center" gap={3}>
+const UsageLabel = ({ usage, isDark }) => (
+  <Flex align="center" gap={{ base: 1, md: 3 }}>
     <Box w="9px" h="9px" border="1px solid #171714" borderRadius="full" bg="#c7ff3d" />
-    <Text fontSize="sm" fontWeight="900" color="#171714">Output</Text>
+    <Text display={{ base: "none", sm: "block" }} fontSize="sm" fontWeight="900" color={isDark ? "#f2f0e8" : "#171714"}>Output</Text>
     <Text
       ml={1}
       px={2}
       py="3px"
-      border="1px solid #171714"
+      border="1px solid"
+      borderColor={isDark ? "#f2f0e8" : "#171714"}
       borderRadius="999px"
       fontFamily="monospace"
       fontSize="10px"
-      color="#171714"
+      color={isDark ? "#f2f0e8" : "#171714"}
     >
       {usage.remaining}/{usage.limit} runs left
     </Text>

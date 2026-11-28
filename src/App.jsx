@@ -1,9 +1,15 @@
-import { Box, Container, Flex, Heading, Text } from "@chakra-ui/react";
+import { Box, Button, Container, Flex, Heading, Text, useColorMode } from "@chakra-ui/react";
 import CodeEditor from "./components/CodeEditor";
 
 function App() {
+  const { colorMode, toggleColorMode } = useColorMode();
+  const isDark = colorMode === "dark";
+  const ink = isDark ? "#f2f0e8" : "#171714";
+  const canvas = isDark ? "#111116" : "#f2f0e8";
+  const panel = isDark ? "#1c1c24" : "#fbfaf4";
+
   return (
-    <Box minH="100vh" bg="#f2f0e8" color="#171714">
+    <Box minH="100vh" bg={canvas} color={ink} transition="background 180ms ease, color 180ms ease">
       <Container maxW="1500px" px={{ base: 3, md: 6 }} py={{ base: 3, md: 5 }}>
         <Flex
           h="64px"
@@ -11,10 +17,11 @@ function App() {
           px={{ base: 3, md: 5 }}
           align="center"
           justify="space-between"
-          border="1.5px solid #171714"
+          border="1.5px solid"
+          borderColor={ink}
           borderRadius="12px"
-          bg="#fbfaf4"
-          boxShadow="4px 4px 0 #171714"
+          bg={panel}
+          boxShadow={`4px 4px 0 ${ink}`}
         >
           <Flex align="center" gap={3}>
             <Box
@@ -22,7 +29,8 @@ function App() {
               h="34px"
               display="grid"
               placeItems="center"
-              border="1.5px solid #171714"
+              border="1.5px solid"
+              borderColor={ink}
               borderRadius="8px"
               bg="#c7ff3d"
               fontFamily="monospace"
@@ -33,9 +41,28 @@ function App() {
             <Heading size="sm" letterSpacing="-0.03em">CODE / ARENA</Heading>
           </Flex>
 
-          <Flex align="center" gap={2} fontSize="xs" fontWeight="800" textTransform="uppercase">
-            <Box w="9px" h="9px" borderRadius="full" bg="#171714" />
-            Live workspace
+          <Flex align="center" gap={2}>
+            <Flex display={{ base: "none", sm: "flex" }} align="center" gap={2} fontSize="xs" fontWeight="800" textTransform="uppercase">
+              <Box w="9px" h="9px" borderRadius="full" bg={ink} />
+              Live
+            </Flex>
+            <Button
+              aria-label={`Switch to ${isDark ? "light" : "dark"} mode`}
+              size="sm"
+              h="36px"
+              minW="36px"
+              px={isDark ? 2 : 3}
+              border="1.5px solid"
+              borderColor={ink}
+              borderRadius="8px"
+              bg={panel}
+              color={ink}
+              boxShadow={`2px 2px 0 ${ink}`}
+              _hover={{ bg: "#c7ff3d", color: "#171714", transform: "translate(-1px,-1px)" }}
+              onClick={toggleColorMode}
+            >
+              {isDark ? "☀" : "◐"}
+            </Button>
           </Flex>
         </Flex>
 
@@ -51,7 +78,7 @@ function App() {
           </Text>
         </Flex>
 
-        <CodeEditor />
+        <CodeEditor isDark={isDark} />
       </Container>
     </Box>
   );

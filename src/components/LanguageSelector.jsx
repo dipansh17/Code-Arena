@@ -13,7 +13,7 @@ const languageMeta = {
 
 const languages = Object.entries(LANGUAGE_VERSIONS);
 
-const LanguageSelector = ({ language, onSelect }) => {
+const LanguageSelector = ({ language, onSelect, isDark }) => {
   const [shortName, accent] = languageMeta[language];
 
   return (
@@ -22,9 +22,10 @@ const LanguageSelector = ({ language, onSelect }) => {
         as={Button}
         h="38px"
         px={2}
-        border="1.5px solid #171714"
+        border="1.5px solid"
+        borderColor={isDark ? "#f2f0e8" : "#171714"}
         borderRadius="8px"
-        bg="#fbfaf4"
+        bg={isDark ? "#1c1c24" : "#fbfaf4"}
         _hover={{ bg: "#c7ff3d" }}
         _active={{ bg: "#c7ff3d" }}
       >
@@ -43,7 +44,7 @@ const LanguageSelector = ({ language, onSelect }) => {
           >
             {shortName}
           </Box>
-          <Text as="span" fontSize="sm" textTransform="capitalize" color="#171714" fontWeight="800">{language}</Text>
+          <Text as="span" fontSize={{ base: "12px", md: "sm" }} textTransform="capitalize" color={isDark ? "#f2f0e8" : "#171714"} fontWeight="800">{language}</Text>
           <Text as="span" color="#686779" fontSize="xs">⌄</Text>
         </Box>
       </MenuButton>
@@ -53,10 +54,11 @@ const LanguageSelector = ({ language, onSelect }) => {
         overflowY="auto"
         minW="260px"
         p={2}
-        border="1.5px solid #171714"
+        border="1.5px solid"
+        borderColor={isDark ? "#f2f0e8" : "#171714"}
         borderRadius="10px"
-        bg="#fbfaf4"
-        boxShadow="5px 5px 0 #171714"
+        bg={isDark ? "#1c1c24" : "#fbfaf4"}
+        boxShadow={`5px 5px 0 ${isDark ? "#f2f0e8" : "#171714"}`}
       >
         {languages.map(([lang, version]) => {
           const [label, color] = languageMeta[lang];
@@ -68,8 +70,8 @@ const LanguageSelector = ({ language, onSelect }) => {
               mb="2px"
               px={3}
               borderRadius="10px"
-              bg={active ? "#e8ff9d" : "transparent"}
-              color="#171714"
+              bg={active ? (isDark ? "#384114" : "#e8ff9d") : "transparent"}
+              color={isDark ? "#f2f0e8" : "#171714"}
               _hover={{ bg: "#c7ff3d", color: "#171714" }}
               onClick={() => onSelect(lang)}
             >
