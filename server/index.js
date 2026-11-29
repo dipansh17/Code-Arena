@@ -112,17 +112,21 @@ app.post("/api/execute", async (request, response) => {
 
   try {
     if (pistonUrl) {
-      const result = await axios.post(
-        `${pistonUrl.replace(/\/$/, "")}/api/v2/piston/execute`,
-        {
-          language,
-          version: languageVersions[language],
-          files: [{ content: sourceCode }],
-        },
-        { timeout: 30_000 }
-      );
+      try {
+        const result = await axios.post(
+          `${pistonUrl.replace(/\/$/, "")}/api/v2/piston/execute`,
+          {
+            language,
+            version: languageVersions[language],
+            files: [{ content: sourceCode }],
+          },
+          { timeout: 30_000 }
+        );
 
-      return response.json({ ...result.data, usage });
+        return response.json({ ...result.data, usage });
+      } catch (pistonError) {
+        console.warn("Piston execution unavailable, falling back to Judge0:", pistonError.message);
+      }
     }
 
     const result = await axios.post(
