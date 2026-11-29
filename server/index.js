@@ -9,6 +9,7 @@ const pistonUrl = process.env.PISTON_URL;
 const judge0Url = process.env.JUDGE0_URL || "https://ce.judge0.com";
 const dailyExecutionLimit = Number(process.env.DAILY_EXECUTION_LIMIT || 50);
 const executionUsage = new Map();
+const presenceClients = new Set();
 
 const todayKey = () => new Date().toISOString().slice(0, 10);
 
@@ -89,6 +90,34 @@ app.get("/health", (_request, response) => {
 
 app.get("/api/usage", (_request, response) => {
   response.json(getExecutionUsage());
+});
+
+app.get("/api/presence", (_request, response) => {
+  response.setHeader("Content-Type", "text/event-stream");
+  response.setHeader("Cache-Control", "no-cache, no-transform");
+  response.setHeader("Connection", "keep-alive");
+  response.flushHeaders?.();
+
+  presenceClients.add(response);
+
+  const broadcastPresence = () => {
+    const payload = `data: ${JSON.stringify({ online: presenceClients.size })}\n\n`;
+    for (const client of presenceClients) {
+      client.write(payload);
+    }
+  };
+
+  broadcastPresence();
+
+  const heartbeat = setInterval(() => {
+    response.write(": keepalive\n\n");
+  }, 25_000);
+
+  response.on("close", () => {
+    clearInterval(heartbeat);
+    presenceClients.delete(response);
+    broadcastPresence();
+  });
 });
 
 app.post("/api/execute", async (request, response) => {

@@ -9,6 +9,16 @@ export const getExecutionUsage = async () => {
   return response.data;
 };
 
+export const subscribeToPresence = (onUpdate) => {
+  const streamUrl = `${API.defaults.baseURL || ""}/api/presence`;
+  const events = new EventSource(streamUrl);
+  events.onmessage = (event) => {
+    const presence = JSON.parse(event.data);
+    onUpdate(presence.online);
+  };
+  return () => events.close();
+};
+
 export const executeCode = async (language, sourceCode) => {
   const response = await API.post("/api/execute", {
     language,

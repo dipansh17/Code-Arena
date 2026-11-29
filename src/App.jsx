@@ -1,8 +1,14 @@
+import { useEffect, useState } from "react";
 import { Box, Button, Container, Flex, Heading, Text, useColorMode } from "@chakra-ui/react";
 import CodeEditor from "./components/CodeEditor";
+import { subscribeToPresence } from "./api";
 
 function App() {
   const { colorMode, toggleColorMode } = useColorMode();
+  const [onlineUsers, setOnlineUsers] = useState(0);
+
+  useEffect(() => subscribeToPresence(setOnlineUsers), []);
+
   const isDark = colorMode === "dark";
   const ink = isDark ? "#f2f0e8" : "#171714";
   const canvas = isDark ? "#111116" : "#f2f0e8";
@@ -43,8 +49,8 @@ function App() {
 
           <Flex align="center" gap={2}>
             <Flex display={{ base: "none", sm: "flex" }} align="center" gap={2} fontSize="xs" fontWeight="800" textTransform="uppercase">
-              <Box w="9px" h="9px" borderRadius="full" bg={ink} />
-              Live
+              <Box w="9px" h="9px" borderRadius="full" bg="#c7ff3d" />
+              {onlineUsers} {onlineUsers === 1 ? "user" : "users"} online
             </Flex>
             <Button
               aria-label={`Switch to ${isDark ? "light" : "dark"} mode`}
