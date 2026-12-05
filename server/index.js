@@ -31,6 +31,12 @@ const consumeExecution = () => {
   return getExecutionUsage();
 };
 
+const refundExecution = () => {
+  const key = todayKey();
+  const used = executionUsage.get(key) || 0;
+  executionUsage.set(key, Math.max(used - 1, 0));
+};
+
 const languageVersions = {
   javascript: "18.15.0",
   typescript: "5.0.3",
@@ -85,7 +91,10 @@ const decodeJudge0Field = (value) =>
 app.use(express.json({ limit: "1mb" }));
 
 app.get("/health", (_request, response) => {
-  response.json({ status: "ok" });
+  response.json({
+    status: "ok",
+    executionBackend: pistonUrl ? "piston" : "judge0",
+  });
 });
 
 app.get("/api/usage", (_request, response) => {
@@ -182,9 +191,23 @@ app.post("/api/execute", async (request, response) => {
       usage,
     });
   } catch (error) {
+    refundExecution();
+
     const status = error.response?.status;
-    const message = error.response?.data?.message || error.message;
-    response.status(status >= 400 && status < 600 ? status : 502).json({ message });
+    const upstreamMessage = error.response?.data?.message;
+    const unavailable =
+      status === 502 ||
+      status === 503 ||
+      error.code === "ECONNABORTED" ||
+      error.code === "ECONNREFUSED";
+    const message = unavailable
+      ? "Code execution is temporarily unavailable. The configured Piston/Judge0 backend is not accepting submissions. Please try again later or configure PISTON_URL in Railway."
+      : upstreamMessage || error.message || "Code execution failed";
+
+    response.status(unavailable ? 503 : status >= 400 && status < 600 ? status : 502).json({
+      message,
+      usage: getExecutionUsage(),
+    });
   }
 });
 
