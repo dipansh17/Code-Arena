@@ -124,7 +124,36 @@ app.get("/api/backends", async (_request, response) => {
 
   const piston = await checkBackend("piston", pistonUrl, "/api/v2/runtimes");
   const judge0 = await checkBackend("judge0", judge0Url, "/about");
-  response.json({ piston, judge0 });
+
+  let judge0Submission = { configured: true, status: "not_tested" };
+  try {
+    const result = await axios.post(
+      `${judge0Url.replace(/\/$/, "")}/submissions?base64_encoded=true&wait=true`,
+      {
+        source_code: Buffer.from('console.log("diagnostic")').toString("base64"),
+        language_id: judge0LanguageIds.javascript,
+        base64_encoded: true,
+      },
+      { timeout: 30_000 }
+    );
+    judge0Submission = {
+      configured: true,
+      status: "accepted",
+      httpStatus: result.status,
+      judgeStatus: result.data.status,
+      stdout: decodeJudge0Field(result.data.stdout),
+    };
+  } catch (error) {
+    judge0Submission = {
+      configured: true,
+      status: "submission_failed",
+      httpStatus: error.response?.status || null,
+      errorCode: error.code || null,
+      message: error.response?.data?.message || error.message,
+    };
+  }
+
+  response.json({ piston, judge0, judge0Submission });
 });
 
 app.get("/api/presence", (_request, response) => {
