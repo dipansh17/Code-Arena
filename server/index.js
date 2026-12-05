@@ -212,6 +212,14 @@ app.post("/api/execute", async (request, response) => {
             language,
             version: languageVersions[language],
             files: [{ content: sourceCode }],
+            stdin: "",
+            args: [],
+            compile_timeout: 10_000,
+            run_timeout: 30_000,
+            compile_cpu_time: 10_000,
+            run_cpu_time: 30_000,
+            compile_memory_limit: 128 * 1024 * 1024,
+            run_memory_limit: 128 * 1024 * 1024,
           },
           { timeout: 30_000 }
         );
@@ -228,6 +236,10 @@ app.post("/api/execute", async (request, response) => {
         source_code: Buffer.from(sourceCode).toString("base64"),
         language_id: judge0LanguageIds[language],
         base64_encoded: true,
+        cpu_time_limit: 5,
+        wall_time_limit: 30,
+        memory_limit: 128000,
+        max_file_size: 1024,
       },
       { timeout: 30_000 }
     );
