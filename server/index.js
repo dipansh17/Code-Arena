@@ -101,6 +101,32 @@ app.get("/api/usage", (_request, response) => {
   response.json(getExecutionUsage());
 });
 
+app.get("/api/backends", async (_request, response) => {
+  const checkBackend = async (name, baseUrl, healthPath) => {
+    if (!baseUrl) return { name, configured: false, status: "not_configured" };
+
+    try {
+      const result = await axios.get(`${baseUrl.replace(/\/$/, "")}${healthPath}`, {
+        timeout: 10_000,
+      });
+      return { name, configured: true, status: "reachable", httpStatus: result.status };
+    } catch (error) {
+      return {
+        name,
+        configured: true,
+        status: "unreachable",
+        httpStatus: error.response?.status || null,
+        errorCode: error.code || null,
+        message: error.response?.data?.message || error.message,
+      };
+    }
+  };
+
+  const piston = await checkBackend("piston", pistonUrl, "/api/v2/runtimes");
+  const judge0 = await checkBackend("judge0", judge0Url, "/about");
+  response.json({ piston, judge0 });
+});
+
 app.get("/api/presence", (_request, response) => {
   response.setHeader("Content-Type", "text/event-stream");
   response.setHeader("Cache-Control", "no-cache, no-transform");
