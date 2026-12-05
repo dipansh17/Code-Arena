@@ -207,7 +207,7 @@ app.post("/api/execute", async (request, response) => {
     if (pistonUrl) {
       try {
         const result = await axios.post(
-          `${pistonUrl.replace(/\/$/, "")}/api/v2/piston/execute`,
+          `${pistonUrl.replace(/\/$/, "")}/api/v2/execute`,
           {
             language,
             version: languageVersions[language],
