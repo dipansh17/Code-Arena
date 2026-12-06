@@ -2,11 +2,13 @@ import express from "express";
 import axios from "axios";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { executeLocally } from "./localExecutor.js";
 
 const app = express();
 const port = process.env.PORT || 3000;
 const pistonUrl = process.env.PISTON_URL;
 const judge0Url = process.env.JUDGE0_URL || "https://ce.judge0.com";
+const useRemoteExecutor = process.env.USE_REMOTE_EXECUTOR === "true";
 const dailyExecutionLimit = Number(process.env.DAILY_EXECUTION_LIMIT || 50);
 const executionUsage = new Map();
 const presenceClients = new Set();
@@ -93,7 +95,7 @@ app.use(express.json({ limit: "1mb" }));
 app.get("/health", (_request, response) => {
   response.json({
     status: "ok",
-    executionBackend: pistonUrl ? "piston" : "judge0",
+    executionBackend: useRemoteExecutor ? (pistonUrl ? "piston" : "judge0") : "local",
   });
 });
 
@@ -204,6 +206,11 @@ app.post("/api/execute", async (request, response) => {
   }
 
   try {
+    if (!useRemoteExecutor) {
+      const run = await executeLocally(language, sourceCode);
+      return response.json({ run, usage });
+    }
+
     if (pistonUrl) {
       try {
         const result = await axios.post(
